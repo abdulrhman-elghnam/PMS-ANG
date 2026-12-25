@@ -1,0 +1,57 @@
+import { Service, computed, inject, signal } from '@angular/core';
+import { recall, remember } from '../memory';
+import { load } from '../server/load';
+import { Server } from '../server/server';
+import type { Permission, Project, Workspace, WorkspaceDetails } from '../server/types';
+
+@Service()
+export class Workspaces {
+  private readonly server = inject(Server);
+  private readonly slug = signal(recall('workspace'));
+  private started: Promise<void> | undefined;
+
+  readonly list = signal<readonly Workspace[]>([]);
+  readonly current = computed(() => {
+    const list = this.list();
+    return list.find((workspace) => workspace.slug === this.slug()) ?? list.at(0);
+  });
+  private readonly id = computed(() => this.current()?.id);
+
+  readonly details = load<WorkspaceDetails>(() => this.path());
+  readonly projects = load<Project[]>(() => this.path('/projects'));
+  readonly openProjects = computed(() => {
+    const projects = this.projects.hasValue() ? this.projects.value() : [];
+    return projects.filter((project) => !project.archivedAt);
+  });
+
+  start(): Promise<void> {
+    return (this.started ??= this.reload().catch((error: unknown) => {
+      this.started = undefined;
+      throw error;
+    }));
+  }
+
+  async reload() {
+    this.list.set(await this.server.get<Workspace[]>('/workspaces'));
+  }
+
+  enter(slug: string): boolean {
+    if (!this.list().some((workspace) => workspace.slug === slug)) return false;
+    this.slug.set(slug);
+    remember('workspace', slug);
+    return true;
+  }
+
+  can(permission: Permission): boolean {
+    return this.details.hasValue() && this.details.value().permissions.includes(permission);
+  }
+
+  path(rest = ''): string | undefined {
+    const id = this.id();
+    return id && `/workspaces/${id}${rest}`;
+  }
+
+  link(...parts: string[]): string[] {
+    return ['/w', this.current()?.slug ?? '', ...parts];
+  }
+}

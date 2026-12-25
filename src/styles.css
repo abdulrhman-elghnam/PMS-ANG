@@ -1,3 +1,186 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+@import '@fontsource-variable/rubik';
+
+@theme {
+  --color-*: initial;
+  --color-ink: #14211c;
+  --color-ink-2: #4a5a53;
+  --color-ink-3: #5f6d67;
+  --color-line: #dae0dc;
+  --color-edge: #7d8b84;
+  --color-board: #ebefec;
+  --color-panel: #ffffff;
+  --color-sunken: #f4f7f5;
+  --color-brand: #0f5c46;
+  --color-brand-ink: #0a4635;
+  --color-brand-soft: #dcede5;
+  --color-on-brand: #ffffff;
+  --color-amber: #e3a008;
+  --color-amber-ink: #7a4b00;
+  --color-red: #c8351f;
+  --color-red-soft: #fbe5e1;
+  --color-red-ink: #9c2412;
+  --color-green: #1f8a5b;
+  --color-pine: #12382d;
+  --color-pine-2: #1f5142;
+  --color-on-pine: #eaf3ee;
+  --color-on-pine-2: #a8c3b7;
+
+  --font-sans: 'Rubik Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-popover: 0 16px 40px -8px rgb(15 31 26 / 0.22), 0 2px 6px rgb(15 31 26 / 0.08);
+  --shadow-lifted: 0 14px 24px -6px rgb(15 31 26 / 0.3), 0 3px 6px rgb(15 31 26 / 0.1);
+
+  --animate-late: late 0.2s ease-out 0.3s both;
+  --animate-rise: rise 0.16s ease-out both;
+
+  @keyframes late {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+}
+
+@theme static {
+  --color-person-1: #2f6f5e;
+  --color-person-2: #8c4a24;
+  --color-person-3: #3a5c9a;
+  --color-person-4: #7b3f70;
+  --color-person-5: #5f6a1c;
+  --color-person-6: #a33a4c;
+}
+
+@layer base {
+  router-outlet {
+    display: none;
+  }
+  router-outlet + * {
+    display: contents;
+  }
+  html {
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-board text-sm text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [tabindex] {
+    @apply outline-offset-2 outline-brand focus-visible:outline-2;
+  }
+  button,
+  select,
+  summary,
+  label:has(input, select) {
+    cursor: pointer;
+  }
+  :disabled {
+    cursor: default;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility btn {
+  @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent px-3.5 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply bg-brand text-on-brand enabled:hover:bg-brand-ink;
+}
+@utility btn-secondary {
+  @apply border-edge bg-panel text-ink enabled:hover:bg-sunken;
+}
+@utility btn-quiet {
+  @apply text-ink-2 enabled:hover:bg-ink/5;
+}
+@utility btn-danger {
+  @apply border-red bg-panel text-red-ink enabled:hover:bg-red-soft;
+}
+@utility btn-large {
+  @apply h-11 px-4.5;
+}
+@utility btn-icon {
+  @apply inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-2 transition-colors enabled:hover:bg-ink/5 disabled:opacity-50;
+}
+
+@utility box {
+  @apply h-10 w-full min-w-0 rounded-lg border border-edge bg-panel px-3 text-base text-ink placeholder:text-ink-3 md:text-sm;
+  &:focus-visible {
+    @apply -outline-offset-1 outline-2;
+  }
+}
+
+@utility link {
+  @apply rounded-sm font-medium text-brand underline underline-offset-2 hover:text-brand-ink;
+}
+
+@utility panel {
+  @apply overflow-hidden rounded-lg border border-line bg-panel;
+}
+
+@utility menu {
+  @apply animate-rise rounded-[10px] border border-line bg-panel p-1.5 shadow-popover;
+}
+@utility menu-item {
+  @apply flex min-h-10 w-full items-center gap-2.5 rounded-md px-2.5 text-start text-sm outline-none hover:bg-sunken focus:bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-2;
+}
+
+@utility tab {
+  @apply flex h-11 shrink-0 items-center border-b-2 border-transparent px-0.5 whitespace-nowrap text-ink-2 hover:text-ink focus-visible:-outline-offset-2;
+  &[aria-current],
+  &[aria-selected='true'] {
+    @apply border-brand font-medium text-ink;
+  }
+}
+
+@utility nav-item {
+  @apply flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-on-pine outline-on-pine transition-colors hover:bg-pine-2/60;
+  svg {
+    @apply shrink-0 text-on-pine-2;
+  }
+  &[aria-current] {
+    @apply bg-pine-2 font-medium;
+    svg {
+      @apply text-on-pine;
+    }
+  }
+}
+
+@layer components {
+  .backdrop {
+    @apply bg-ink/40;
+  }
+  .dialog {
+    @apply animate-rise overflow-y-auto rounded-xl bg-panel shadow-popover;
+  }
+  .sheet {
+    @apply overflow-hidden bg-panel shadow-popover;
+  }
+  .dialog > *,
+  .sheet > * {
+    @apply outline-none;
+  }
+}
