@@ -1,9 +1,9 @@
-import { Component, computed, effect, inject, input } from '@angular/core';
-import { Title } from '@angular/platform-browser';
+import { Component, computed, inject, input } from '@angular/core';
 import { LucideGlobe, LucideKanban } from '@lucide/angular';
 import { Dates } from '../language/dates';
 import { Language } from '../language/language';
 import { ColumnHead } from '../parts/column-head';
+import { pageTitle } from '../parts/page-title';
 import { TaskCard } from '../parts/task-card';
 import { sampleBoard } from './sample';
 
@@ -76,7 +76,6 @@ export class Gate {
   protected readonly language = inject(Language);
   protected readonly text = this.language.text;
   private readonly dates = inject(Dates);
-  private readonly title = inject(Title);
 
   readonly heading = input.required<string>();
 
@@ -85,6 +84,6 @@ export class Gate {
   );
 
   constructor() {
-    effect(() => this.title.setTitle(`${this.heading()} - ${this.text().app}`));
+    pageTitle(() => [this.heading()]);
   }
 }

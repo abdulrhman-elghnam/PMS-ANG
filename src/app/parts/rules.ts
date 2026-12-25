@@ -14,6 +14,7 @@ import type { Text } from '../language/english';
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const PROJECT_KEY = /^[A-Z][A-Z0-9]{1,9}$/;
 const MOST_PASSWORD_BYTES = 72;
+const CODE_LENGTH = 6;
 
 export function nameRules(path: SchemaPath<string>, most: number) {
   required(path);
@@ -34,6 +35,13 @@ export function newPasswordRules(path: SchemaPath<string>) {
     new TextEncoder().encode(value()).length > MOST_PASSWORD_BYTES
       ? { kind: 'password' }
       : undefined,
+  );
+}
+
+export function codeRules(path: SchemaPath<string>) {
+  required(path);
+  validate(path, ({ value }) =>
+    value() && value().length !== CODE_LENGTH ? { kind: 'code' } : undefined,
   );
 }
 
@@ -59,6 +67,7 @@ export function errorText(error: ValidationError, text: Text): string {
     case 'slug':
     case 'key':
     case 'password':
+    case 'code':
       return text.rules[error.kind];
     case 'minLength':
       return text.rules.min((error as MinLengthValidationError).minLength);
@@ -67,6 +76,14 @@ export function errorText(error: ValidationError, text: Text): string {
     default:
       return text.rules.other;
   }
+}
+
+export function latinDigits(typed: string): string {
+  return typed.replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 15));
+}
+
+export function codeOf(typed: string): string {
+  return latinDigits(typed).replace(/\D/g, '').slice(0, CODE_LENGTH);
 }
 
 export function slugOf(name: string): string {

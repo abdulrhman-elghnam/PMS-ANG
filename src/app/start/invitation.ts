@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Language } from '../language/language';
 import { Avatar } from '../parts/avatar';
@@ -18,6 +18,7 @@ const KEPT = 'invitation';
     <app-gate [heading]="text().invitation.title">
       @if (!token) {
         <app-notice [message]="text().invitation.incomplete" />
+        <a class="btn btn-large btn-secondary" routerLink="/">{{ text().problems.home }}</a>
       } @else {
         <p class="text-ink-2">{{ text().invitation.text }}</p>
         @if (problem(); as problem) {
@@ -26,12 +27,14 @@ const KEPT = 'invitation';
         @if (session.me(); as me) {
           <div class="flex items-center gap-3 rounded-lg border border-line bg-sunken px-3.5 py-3">
             <app-avatar size="m" [person]="me" />
-            <p class="min-w-0">
-              <bdi class="block truncate font-medium">{{ me.fullName }}</bdi>
-              <bdi class="block truncate text-xs text-ink-2">{{ me.email }}</bdi>
+            <p class="flex min-w-0 flex-col items-start">
+              <bdi class="max-w-full truncate font-medium">{{ me.fullName }}</bdi>
+              <bdi class="max-w-full truncate text-xs text-ink-2">{{ me.email }}</bdi>
             </p>
           </div>
-          @if (problem()?.status !== 403) {
+          @if (isOver()) {
+            <a class="btn btn-large btn-primary" routerLink="/">{{ text().problems.home }}</a>
+          } @else if (problem()?.status !== 403) {
             <button
               type="button"
               class="btn btn-large btn-primary"
@@ -71,6 +74,7 @@ export default class Invitation {
   protected readonly here = { next: '/invitation' };
   protected readonly token = takeToken();
   protected readonly problem = signal<Problem | undefined>(undefined);
+  protected readonly isOver = computed(() => [404, 409].includes(this.problem()?.status ?? 0));
   protected readonly busy = signal(false);
 
   protected async accept() {

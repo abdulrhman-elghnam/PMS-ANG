@@ -137,8 +137,50 @@
   @apply rounded-sm font-medium text-brand underline underline-offset-2 hover:text-brand-ink;
 }
 
+@utility one-line {
+  @apply flex min-w-0;
+  > bdi {
+    @apply min-w-0 truncate;
+  }
+}
+
 @utility panel {
   @apply overflow-hidden rounded-lg border border-line bg-panel;
+}
+
+@utility page {
+  @apply relative grid min-h-0 flex-1 auto-rows-max grid-cols-[minmax(0,1fr)] content-start gap-6 overflow-y-auto p-4 md:p-6;
+}
+@utility row-link {
+  @apply relative hover:bg-sunken has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-brand;
+  a {
+    @apply outline-none after:absolute after:inset-0;
+  }
+}
+
+@utility person-row {
+  @apply flex min-h-15 items-center gap-3 px-4 max-md:flex-wrap max-md:py-3;
+  app-select {
+    @apply w-35 shrink-0 max-md:order-1 max-md:ms-11 max-md:w-full max-md:shrink;
+  }
+}
+@utility field-row {
+  @apply flex min-h-9 items-center gap-2 md:min-h-8 md:gap-3;
+  > span:first-child {
+    @apply w-21 shrink-0 text-ink-2 md:w-24 rtl:max-md:w-26;
+  }
+}
+@utility tile {
+  @apply grid size-8 shrink-0 place-items-center rounded-lg bg-board text-ink-2;
+}
+@utility tick {
+  @apply size-5 shrink-0 cursor-pointer appearance-none rounded-[5px] border border-edge bg-panel bg-center bg-no-repeat checked:border-brand checked:bg-brand disabled:cursor-default disabled:border-line disabled:checked:bg-line;
+  &:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+  &:checked:disabled {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235f6d67' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
 }
 
 @utility menu {
@@ -182,5 +224,57 @@
   .dialog > *,
   .sheet > * {
     @apply outline-none;
+  }
+
+  .cdk-textarea-autosize {
+    @apply box-content! w-auto!;
+  }
+
+  .lane,
+  .sortable {
+    &:has(.cdk-drag-placeholder) .cdk-drag:not(.cdk-drag-placeholder) {
+      @apply transition-transform duration-200;
+    }
+  }
+  .sortable .cdk-drag-placeholder {
+    @apply bg-brand-soft;
+    > * {
+      @apply invisible;
+    }
+  }
+  .lane {
+    scrollbar-width: thin;
+    .cdk-drag {
+      -webkit-touch-callout: none;
+    }
+    &:has(.cdk-drag-placeholder) .room {
+      @apply hidden!;
+    }
+    .cdk-drag-placeholder,
+    .cdk-drag-anchor {
+      @apply relative rounded-lg;
+      > a {
+        @apply invisible;
+      }
+    }
+    .cdk-drag-placeholder {
+      @apply bg-brand-soft outline outline-offset-[-1px] outline-brand outline-dashed;
+      &::after {
+        content: attr(data-drop);
+        @apply absolute inset-0 grid place-items-center font-medium text-brand-ink;
+      }
+    }
+    .cdk-drag-anchor {
+      @apply bg-edge/18;
+    }
+  }
+  .cdk-drag-preview {
+    @apply list-none;
+    > a {
+      @apply rotate-3 rounded-lg shadow-lifted;
+    }
+  }
+  .cdk-drag-animating {
+    @apply transition-transform duration-200;
   }
 }

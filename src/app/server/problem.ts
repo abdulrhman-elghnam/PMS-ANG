@@ -26,7 +26,7 @@ export function problemOf(error: unknown, text: Text): Problem {
   );
 }
 
-export function ruleText(rule: string, text: Text): string {
+export function ruleText(field: string, rule: string, text: Text): string {
   const [name, limit] = rule.split('=');
   switch (name) {
     case 'required':
@@ -40,8 +40,11 @@ export function ruleText(rule: string, text: Text): string {
       return text.rules.key;
     case 'maxbytes':
       return text.rules.password;
+    case 'len':
+    case 'number':
+      return text.rules.code;
     case 'wrong':
-      return text.rules.wrongPassword;
+      return field === 'code' ? text.rules.wrongCode : text.rules.wrongPassword;
     default:
       return text.rules.other;
   }

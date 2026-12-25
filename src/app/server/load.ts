@@ -1,4 +1,12 @@
-import { type ResourceRef, computed, inject, linkedSignal, resource, signal } from '@angular/core';
+import {
+  type ResourceRef,
+  type Signal,
+  computed,
+  inject,
+  linkedSignal,
+  resource,
+  signal,
+} from '@angular/core';
 import { Messages } from './messages';
 import { type Query, Server } from './server';
 import type { Page } from './types';
@@ -10,12 +18,20 @@ export interface Request {
   query?: Query;
 }
 
+export interface Pages<T> {
+  first: ResourceRef<Page<T> | undefined>;
+  items: Signal<T[]>;
+  hasMore: Signal<boolean>;
+  loadingMore: Signal<boolean>;
+  showMore: () => Promise<void>;
+}
+
 export function load<T>(path: () => string | undefined): ResourceRef<T | undefined> {
   const server = inject(Server);
   return resource({ params: path, loader: ({ params }) => server.get<T>(params) });
 }
 
-export function loadPages<T>(request: () => Request | undefined) {
+export function loadPages<T>(request: () => Request | undefined): Pages<T> {
   const server = inject(Server);
   const messages = inject(Messages);
 

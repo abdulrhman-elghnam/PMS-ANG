@@ -43,9 +43,13 @@ export class App {
         skip(1),
       )
       .subscribe(() =>
-        afterNextRender(() => page.querySelector('h1')?.focus({ preventScroll: true }), {
-          injector,
-        }),
+        afterNextRender(
+          () => {
+            if (page.activeElement?.matches('.tab')) return;
+            page.querySelector('h1')?.focus({ preventScroll: true });
+          },
+          { injector },
+        ),
       );
   }
 }

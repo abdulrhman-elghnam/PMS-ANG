@@ -1,4 +1,5 @@
 import { Service, computed, inject, signal } from '@angular/core';
+import { Router, type UrlTree } from '@angular/router';
 import { recall, remember } from '../memory';
 import { load } from '../server/load';
 import { Server } from '../server/server';
@@ -6,6 +7,7 @@ import type { Permission, Project, Workspace, WorkspaceDetails } from '../server
 
 @Service()
 export class Workspaces {
+  private readonly router = inject(Router);
   private readonly server = inject(Server);
   private readonly slug = signal(recall('workspace'));
   private started: Promise<void> | undefined;
@@ -53,5 +55,13 @@ export class Workspaces {
 
   link(...parts: string[]): string[] {
     return ['/w', this.current()?.slug ?? '', ...parts];
+  }
+
+  task(workspaceId: string, key: string): UrlTree {
+    const workspace = this.list().find(({ id }) => id === workspaceId);
+    const dash = key.lastIndexOf('-');
+    return this.router.createUrlTree(['/w', workspace?.slug ?? '', key.slice(0, dash)], {
+      queryParams: { task: key.slice(dash + 1) },
+    });
   }
 }

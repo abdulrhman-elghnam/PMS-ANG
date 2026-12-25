@@ -21,8 +21,8 @@ export class Messages {
 
   readonly list = signal<readonly Message[]>([]);
 
-  note(text: string) {
-    this.add({ id: ++this.last, kind: 'note', text }, 5_000);
+  note(text: string, action?: Action) {
+    this.add({ id: ++this.last, kind: 'note', text, action }, action ? 10_000 : 5_000);
   }
 
   problem(error: unknown, action?: Action) {

@@ -19,7 +19,7 @@ export interface Loadable {
         class="max-w-120"
         [message]="problem.message"
         [action]="problem.status === 404 ? undefined : text().tryAgain"
-        (act)="for().reload()"
+        (act)="tryAgain()"
       />
     } @else {
       <p class="animate-late text-ink-2" role="status">{{ text().loading }}</p>
@@ -29,10 +29,15 @@ export interface Loadable {
 export class Waiting {
   protected readonly text = inject(Language).text;
 
-  readonly for = input.required<Loadable>();
+  readonly for = input.required<Loadable | readonly Loadable[]>();
 
+  private readonly failed = computed(() => [this.for()].flat().filter(({ error }) => error()));
   protected readonly problem = computed(() => {
-    const error = this.for().error();
-    return error ? problemOf(error, this.text()) : undefined;
+    const failed = this.failed().at(0);
+    return failed && problemOf(failed.error(), this.text());
   });
+
+  protected tryAgain() {
+    for (const loadable of this.failed()) loadable.reload();
+  }
 }

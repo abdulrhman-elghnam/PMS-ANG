@@ -4,6 +4,14 @@ import { type FieldTree, FormField } from '@angular/forms/signals';
 import { Language } from '../language/language';
 import { errorText } from './rules';
 
+const TYPES = {
+  text: 'text',
+  email: 'email',
+  password: 'password',
+  code: 'text',
+  digits: 'text',
+};
+
 let last = 0;
 
 @Component({
@@ -22,7 +30,7 @@ let last = 0;
         [cdkAutosizeMaxRows]="12"
         [formField]="field()"
         [placeholder]="placeholder()"
-        [attr.aria-describedby]="hint() ? id + '-hint' : null"
+        [attr.aria-describedby]="descriptions()"
       ></textarea>
     } @else {
       <span class="relative">
@@ -32,15 +40,18 @@ let last = 0;
           spellcheck="false"
           [class.border-red]="error()"
           [class.pe-16]="type() === 'password'"
+          [class.text-lg]="type() === 'digits'"
+          [class.tracking-widest]="type() === 'digits'"
           [class.rtl:text-right]="type() !== 'text'"
           [dir]="type() === 'text' ? 'auto' : 'ltr'"
           [id]="id"
-          [type]="shown() || type() === 'code' ? 'text' : type()"
+          [type]="shown() ? 'text' : TYPES[type()]"
+          [attr.inputmode]="type() === 'digits' ? 'numeric' : null"
           [autocomplete]="autocomplete()"
           [formField]="field()"
           [placeholder]="placeholder()"
           [attr.aria-invalid]="error() ? true : null"
-          [attr.aria-describedby]="hint() ? id + '-hint' : null"
+          [attr.aria-describedby]="descriptions()"
         />
         @if (type() === 'password') {
           <button
@@ -63,13 +74,15 @@ let last = 0;
 })
 export class Field {
   protected readonly text = inject(Language).text;
+  protected readonly TYPES = TYPES;
   protected readonly id = `field-${++last}`;
   protected readonly shown = signal(false);
 
   readonly label = input.required<string>();
   readonly field = input.required<FieldTree<string>>();
-  readonly type = input<'text' | 'email' | 'password' | 'code'>('text');
+  readonly type = input<keyof typeof TYPES>('text');
   readonly help = input('');
+  readonly describedBy = input('');
   readonly placeholder = input('');
   readonly autocomplete = input<AutoFill>('off');
   readonly rows = input(0);
@@ -80,4 +93,7 @@ export class Field {
     return state.touched() && first ? errorText(first, this.text()) : '';
   });
   protected readonly hint = computed(() => this.error() || this.help());
+  protected readonly descriptions = computed(
+    () => [this.describedBy(), this.hint() && `${this.id}-hint`].filter(Boolean).join(' ') || null,
+  );
 }

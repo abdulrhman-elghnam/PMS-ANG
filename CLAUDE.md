@@ -56,3 +56,52 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Design services around a single responsibility
 - Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for new singleton services (Angular v22+)
 - Use the `inject()` function instead of constructor injection
+
+## Design system
+
+The pages come from a Figma design. When you build from it, use the names below instead of copying its colors and pixel sizes.
+
+### Colors, type and shared classes
+
+All in `src/styles.css`. The `@theme` block holds the design's colors as CSS variables; Tailwind's own colors are switched off, so a class like `text-gray-500` does nothing.
+
+| For       | Use                                                                                                                    |
+| --------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Text      | `ink`, `ink-2` (less important), `ink-3` (hints)                                                                       |
+| Surfaces  | `board` (page), `panel` (cards, dialogs), `sunken` (hover, search), `pine` and `pine-2` (sidebar, with `on-pine`)      |
+| Lines     | `line` (between things), `edge` (around inputs and buttons)                                                            |
+| Meaning   | `brand` (main action, chosen), `amber` (due soon, limit reached), `red` (late, over the limit, delete), `green` (done) |
+| On a tint | `brand-soft` with `brand-ink`, `red-soft` with `red-ink`                                                               |
+
+The font is Rubik (`@fontsource-variable/rubik`): `text-sm` is the default, `text-xs` for notes, `text-base` for headings of a section, `text-xl` for the page. Spacing is Tailwind's 4 px scale.
+
+What many places share is an `@utility` there: `btn` with `btn-primary`, `btn-secondary`, `btn-quiet`, `btn-danger`, `btn-large`, or `btn-icon` alone; `box` (input), `panel`, `page`, `menu`, `menu-item`, `tab`, `link`, `person-row`, `field-row`. Everything else is Tailwind classes in the template.
+
+### Components
+
+In `src/app/parts`, one file each, without a library or Storybook. Look there before drawing something new: `app-page-top`, `app-section`, `app-about`, `app-field`, `app-select`, `app-date-field`, `app-inline-text`, `app-notice`, `app-waiting`, `app-show-more`, `app-avatar`, `app-stage`, `app-priority-mark`, `app-due`, `app-task-card`, `app-event-list`, and for dialogs `Dialogs` with `Confirm` and `Add`.
+
+```html
+<app-section [heading]="text().access.teams">
+  <button actions type="button" class="btn btn-secondary" (click)="addTeam()">
+    <svg lucidePlus size="20"></svg>
+    {{ text().access.addTeam }}
+  </button>
+  …
+</app-section>
+```
+
+```ts
+if (await this.dialogs.open(Confirm, { title, details, action, run: () => this.tasks.remove(card) })) …
+```
+
+### Icons and pictures
+
+Icons are components from `@lucide/angular`, imported one by one: `LucideBell` is `<svg lucideBell size="20"></svg>`. Use 20 in buttons and headers, 18 and 16 in rows. An icon that points sideways needs `rtl:-scale-x-100`, and a button with only an icon needs an `aria-label`. There are no picture files except the favicon in `public`; profile pictures come from the server through `app-avatar`.
+
+### Two languages and small screens
+
+- No text in a template. Add it to `language/english.ts` and `language/arabic.ts`, and read it with `inject(Language).text`. Dates go through `Dates`.
+- Arabic runs from right to left: use `ms-`, `pe-`, `start-`, `text-start`, never `ml-`, `pr-`, `left-`, `text-left`.
+- Names that people typed can be in the other language. On one line: `<p class="one-line"><bdi>{{ name }}</bdi></p>`; longer texts get `dir="auto"`.
+- `max-md:` is the phone. There the sidebar becomes `app-phone-bar`, the board shows one column, and a task fills the screen.

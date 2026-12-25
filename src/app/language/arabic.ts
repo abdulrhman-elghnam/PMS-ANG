@@ -45,6 +45,7 @@ export const arabic: Text = {
   undo: 'تراجع',
   copy: 'نسخ',
   rename: 'إعادة التسمية',
+  open: 'فتح',
   remove: 'إزالة',
   back: 'رجوع',
   more: 'المزيد',
@@ -68,6 +69,7 @@ export const arabic: Text = {
     }),
 
   fields: {
+    code: 'الرمز',
     fullName: 'الاسم الكامل',
     email: 'البريد الإلكتروني',
     password: 'كلمة المرور',
@@ -81,6 +83,7 @@ export const arabic: Text = {
     column: 'العمود',
     priority: 'الأولوية',
     dueDate: 'تاريخ الاستحقاق',
+    assignee: 'المسؤول',
     assignees: 'المسؤولون',
     role: 'الدور',
     person: 'الشخص',
@@ -90,7 +93,6 @@ export const arabic: Text = {
   },
   passwordHelp: '8 أحرف على الأقل',
   slugHelp: 'حروف إنجليزية صغيرة وأرقام وشرطات',
-  keyHelp: 'من 2 إلى 10 حروف إنجليزية كبيرة أو أرقام، تبدأ بحرف',
 
   rules: {
     required: 'هذا الحقل مطلوب.',
@@ -101,6 +103,9 @@ export const arabic: Text = {
     key: 'من 2 إلى 10 حروف إنجليزية كبيرة أو أرقام، تبدأ بحرف.',
     password: 'كلمة المرور هذه طويلة جدًا.',
     wrongPassword: 'هذه ليست كلمة المرور الحالية.',
+    code: 'يتكون الرمز من 6 أرقام.',
+    wrongCode:
+      'هذا الرمز غير صحيح أو انتهت صلاحيته. يُرجى استخدام الرمز الموجود في أحدث رسالة، أو طلب رمز جديد.',
     limit: 'يلزم رقم من 1 إلى 1000.',
     other: 'هذه القيمة غير صحيحة.',
   },
@@ -119,6 +124,8 @@ export const arabic: Text = {
     title: 'تسجيل الدخول',
     isNew: 'ليس لديك حساب؟',
     register: 'إنشاء حساب',
+    forgot: 'هل نسيت كلمة المرور؟',
+    reset: 'تعيين كلمة مرور جديدة',
     wait: (seconds) =>
       plural(seconds, {
         one: 'إعادة المحاولة بعد ثانية',
@@ -131,6 +138,30 @@ export const arabic: Text = {
     title: 'إنشاء حساب',
     action: 'إنشاء الحساب',
     known: 'لديك حساب بالفعل؟',
+  },
+  newPassword: {
+    title: 'تعيين كلمة مرور جديدة',
+    text: 'نرسل إليك رمزًا بالبريد الإلكتروني أولًا، للتأكد من أنه أنت.',
+    action: 'متابعة',
+    known: 'هل تذكرتها؟',
+  },
+  code: {
+    title: 'تحقق من بريدك الإلكتروني',
+    sent: (email) => `أرسلنا رسالة إلى ${email}. يُرجى إدخال الرمز المكوّن من 6 أرقام الموجود فيها.`,
+    sentAgain: (email) =>
+      `أرسلنا رسالة جديدة إلى ${email}. لا يعمل إلا الرمز الموجود في أحدث رسالة.`,
+    help: 'يعمل لمدة 10 دقائق.',
+    action: 'تأكيد',
+    missing: 'لم تصلك الرسالة؟ يُرجى البحث في مجلد الرسائل غير المرغوب فيها أولًا.',
+    again: 'إرسال رمز جديد',
+    againIn: (seconds) =>
+      plural(seconds, {
+        one: 'إرسال رمز جديد بعد ثانية',
+        two: 'إرسال رمز جديد بعد ثانيتين',
+        few: 'إرسال رمز جديد بعد # ثوانٍ',
+        other: 'إرسال رمز جديد بعد # ثانية',
+      }),
+    otherEmail: 'استخدام عنوان بريد إلكتروني آخر',
   },
   newWorkspace: {
     title: 'إنشاء مساحة عمل',
@@ -180,6 +211,7 @@ export const arabic: Text = {
     days: 'المهام المستحقة في الأيام القادمة',
     empty: 'ليس لديك مهام مفتوحة.',
     emptyCompleted: 'ليس لديك مهام مكتملة بعد.',
+    place: (project, workspace) => `${project}، ${workspace}`,
   },
 
   notifications: {
@@ -198,6 +230,7 @@ export const arabic: Text = {
     picture: 'الصورة',
     pictureText: 'بصيغة JPEG أو PNG، حتى 10 ميغابايت. تُقص على شكل مربع.',
     upload: 'رفع صورة',
+    pictureTooLarge: 'هذا الملف أكبر من 10 ميغابايت. يُرجى اختيار صورة أصغر.',
     name: 'الاسم والبريد الإلكتروني',
     nameText: 'يرى الآخرون اسمك على المهام والتعليقات. لا يمكن تغيير عنوان البريد الإلكتروني.',
     password: 'كلمة المرور',
@@ -303,6 +336,8 @@ export const arabic: Text = {
     findPerson: 'البحث عن شخص',
     nobodyFound: 'لا توجد نتائج',
     addDescription: 'إضافة وصف',
+    editDescription: 'تعديل الوصف',
+    changedMeanwhile: 'غيّر شخص آخر هذا أثناء الكتابة. لم يُحفظ النص.',
     comments: 'التعليقات',
     history: 'السجل',
     noComments: 'لا توجد تعليقات بعد.',
@@ -319,6 +354,7 @@ export const arabic: Text = {
     title: 'مهمة جديدة',
     hint: 'ما المطلوب؟ ولماذا؟',
     action: 'إنشاء المهمة',
+    created: (key) => `تم إنشاء ${key}.`,
   },
 
   access: {
@@ -466,6 +502,7 @@ export const arabic: Text = {
   activity: {
     empty: 'لم يحدث شيء هنا بعد.',
     after: ':',
+    together: '، ',
     aColumn: 'عمود',
     aTeam: 'فريق',
     aRole: 'دور',

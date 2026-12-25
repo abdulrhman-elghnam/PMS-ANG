@@ -19,6 +19,7 @@ export const english = {
   undo: 'Undo',
   copy: 'Copy',
   rename: 'Rename',
+  open: 'Open',
   remove: 'Remove',
   back: 'Back',
   more: 'More',
@@ -35,6 +36,7 @@ export const english = {
   people: (count: number) => plural(count, 'person', 'people'),
 
   fields: {
+    code: 'Code',
     fullName: 'Full name',
     email: 'Email',
     password: 'Password',
@@ -48,6 +50,7 @@ export const english = {
     column: 'Column',
     priority: 'Priority',
     dueDate: 'Due date',
+    assignee: 'Assignee',
     assignees: 'Assignees',
     role: 'Role',
     person: 'Person',
@@ -57,7 +60,6 @@ export const english = {
   },
   passwordHelp: 'At least 8 characters',
   slugHelp: 'Small letters, numbers and dashes',
-  keyHelp: '2 to 10 capital letters or numbers, starting with a letter',
 
   rules: {
     required: 'Fill this in.',
@@ -68,6 +70,9 @@ export const english = {
     key: 'Use 2 to 10 capital letters or numbers, starting with a letter.',
     password: 'This password is too long.',
     wrongPassword: 'This is not your current password.',
+    code: 'The code has 6 digits.',
+    wrongCode:
+      'This code is wrong or has expired. Use the one in the newest email, or ask for another.',
     limit: 'Use a number from 1 to 1000.',
     other: 'This is not valid.',
   },
@@ -86,12 +91,32 @@ export const english = {
     title: 'Sign in',
     isNew: 'New here?',
     register: 'Create an account',
+    forgot: 'Forgot your password?',
+    reset: 'Set a new one',
     wait: (seconds: number) => `Try again in ${seconds} s`,
   },
   register: {
     title: 'Create an account',
     action: 'Create account',
     known: 'Already have an account?',
+  },
+  newPassword: {
+    title: 'Set a new password',
+    text: 'We email you a code first, to make sure that it is you.',
+    action: 'Continue',
+    known: 'Remember it after all?',
+  },
+  code: {
+    title: 'Check your email',
+    sent: (email: string) => `We sent an email to ${email}. Enter the 6-digit code from it.`,
+    sentAgain: (email: string) =>
+      `We sent a new email to ${email}. Only the code in the newest one works.`,
+    help: 'It works for 10 minutes.',
+    action: 'Confirm',
+    missing: 'No email? Look in the spam folder first.',
+    again: 'Send a new code',
+    againIn: (seconds: number) => `Send a new code in ${seconds} s`,
+    otherEmail: 'Use another email address',
   },
   newWorkspace: {
     title: 'Create a workspace',
@@ -141,6 +166,7 @@ export const english = {
     days: 'Tasks due in the next days',
     empty: 'You have no open tasks.',
     emptyCompleted: 'You have not completed any tasks yet.',
+    place: (project: string, workspace: string) => `${project}, ${workspace}`,
   },
 
   notifications: {
@@ -159,6 +185,7 @@ export const english = {
     picture: 'Picture',
     pictureText: 'JPEG or PNG, up to 10 MB. It is cut to a square.',
     upload: 'Upload a picture',
+    pictureTooLarge: 'This file is larger than 10 MB. Choose a smaller picture.',
     name: 'Name and email',
     nameText: 'People see your name on tasks and comments. The email address cannot be changed.',
     password: 'Password',
@@ -234,6 +261,8 @@ export const english = {
     findPerson: 'Find a person',
     nobodyFound: 'Nobody found',
     addDescription: 'Add a description',
+    editDescription: 'Edit description',
+    changedMeanwhile: 'Someone else changed this while you were writing. Your text is not saved.',
     comments: 'Comments',
     history: 'History',
     noComments: 'No comments yet.',
@@ -250,6 +279,7 @@ export const english = {
     title: 'New task',
     hint: 'What should happen, and why?',
     action: 'Create task',
+    created: (key: string) => `${key} is created.`,
   },
 
   access: {
@@ -395,6 +425,7 @@ export const english = {
   activity: {
     empty: 'Nothing has happened here yet.',
     after: '',
+    together: ', ',
     aColumn: 'a column',
     aTeam: 'a team',
     aRole: 'a role',

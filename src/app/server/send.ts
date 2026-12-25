@@ -18,8 +18,8 @@ export function sending<T>(
         } catch (error) {
           const failure = problemOf(error, text());
           const found = fieldErrors(fields, failure, text());
-          if (!found.length) problem.set(failure);
-          else queueMicrotask(() => focusFirstError(fields));
+          if (found.length) found[0].fieldTree().focusBoundControl();
+          else problem.set(failure);
           return found;
         }
       },
@@ -40,6 +40,6 @@ function fieldErrors<T>(
   const known = fields as unknown as Record<string, FieldTree<unknown> | undefined>;
   return Object.entries(problem.fields).flatMap(([name, rule]) => {
     const fieldTree = known[name];
-    return fieldTree ? [{ fieldTree, kind: 'server', message: ruleText(rule, text) }] : [];
+    return fieldTree ? [{ fieldTree, kind: 'server', message: ruleText(name, rule, text) }] : [];
   });
 }

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, booleanAttribute, computed, inject, input } from '@angular/core';
 import { Language } from '../language/language';
 import type { Category } from '../server/types';
 import { Slots } from './slots';
@@ -11,7 +11,7 @@ import { Stage } from './stage';
   template: `
     <div class="flex h-6 items-center gap-2" [class.max-md:h-5]="compact()">
       <app-stage [category]="category()" [class.max-md:hidden]="compact()" />
-      <h2 class="truncate font-medium" [class.max-md:sr-only]="compact()">
+      <h2 class="one-line font-medium" [class.max-md:sr-only]="compact()">
         <bdi>{{ name() }}</bdi>
       </h2>
       <span class="shrink-0" [class]="over() > 0 ? 'text-red-ink' : 'text-ink-2'">
@@ -36,7 +36,7 @@ export class ColumnHead {
   readonly category = input.required<Category>();
   readonly count = input.required<number>();
   readonly limit = input.required<number | null>();
-  readonly compact = input(false);
+  readonly compact = input(false, { transform: booleanAttribute });
 
   protected readonly over = computed(() => this.count() - (this.limit() ?? Infinity));
 }

@@ -8,6 +8,19 @@ interface Answer {
   accessToken: string;
 }
 
+export interface Registration {
+  fullName: string;
+  email: string;
+  password: string;
+  code: string;
+}
+
+export interface PasswordReset {
+  email: string;
+  newPassword: string;
+  code: string;
+}
+
 @Service()
 export class Session {
   private readonly server = inject(Server);
@@ -27,10 +40,12 @@ export class Session {
     await this.open(await this.server.post<Answer>('/auth/login', { email, password }));
   }
 
-  async register(fullName: string, email: string, password: string) {
-    await this.open(
-      await this.server.post<Answer>('/auth/register', { fullName, email, password }),
-    );
+  async register(account: Registration) {
+    await this.open(await this.server.post<Answer>('/auth/register', account));
+  }
+
+  async resetPassword(reset: PasswordReset) {
+    await this.open(await this.server.put<Answer>('/auth/password', reset));
   }
 
   async changePassword(currentPassword: string, newPassword: string) {

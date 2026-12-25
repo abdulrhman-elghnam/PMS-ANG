@@ -1,12 +1,4 @@
-import {
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-  signal,
-} from '@angular/core';
+import { Component, inject, input, linkedSignal, signal } from '@angular/core';
 import { FormRoot, form, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { Language } from '../language/language';
@@ -15,6 +7,7 @@ import { Notice } from '../parts/notice';
 import type { Problem } from '../server/problem';
 import { sending } from '../server/send';
 import { Session } from '../server/session';
+import { countdown } from './countdown';
 import { Gate } from './gate';
 
 @Component({
@@ -48,12 +41,25 @@ import { Gate } from './gate';
           {{ seconds() > 0 ? text().signIn.wait(seconds()) : text().signIn.title }}
         </button>
       </form>
-      <p class="text-ink-2">
-        {{ text().signIn.isNew }}
-        <a class="link" routerLink="/register" [queryParams]="{ next: next() }">
-          {{ text().signIn.register }}
-        </a>
-      </p>
+      <div class="flex flex-col gap-2 text-ink-2">
+        <p>
+          {{ text().signIn.forgot }}
+          <a
+            class="link"
+            routerLink="/new-password"
+            [queryParams]="{ next: next() }"
+            [state]="{ email: model().email }"
+          >
+            {{ text().signIn.reset }}
+          </a>
+        </p>
+        <p>
+          {{ text().signIn.isNew }}
+          <a class="link" routerLink="/register" [queryParams]="{ next: next() }">
+            {{ text().signIn.register }}
+          </a>
+        </p>
+      </div>
     </app-gate>
   `,
 })
@@ -68,7 +74,7 @@ export default class SignIn {
   protected readonly problem = signal<Problem | undefined>(undefined);
   protected readonly seconds = linkedSignal(() => this.problem()?.wait ?? 0);
 
-  private readonly model = signal({ email: '', password: '' });
+  protected readonly model = signal({ email: '', password: '' });
   protected readonly fields = form(
     this.model,
     (path) => {
@@ -83,10 +89,6 @@ export default class SignIn {
   );
 
   constructor() {
-    const waiting = computed(() => this.seconds() > 0);
-    const timer = setInterval(() => {
-      if (waiting()) this.seconds.update((seconds) => seconds - 1);
-    }, 1_000);
-    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    countdown(this.seconds);
   }
 }

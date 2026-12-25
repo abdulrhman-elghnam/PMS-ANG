@@ -29,10 +29,7 @@ let last = 0;
       [class]="locked() ? 'h-8 gap-1.5 px-2.5 text-ink-2' : look()"
     >
       <ng-content />
-      <span
-        class="min-w-0 flex-1 truncate text-start"
-        [class.text-ink-3]="!value() && kind() === 'box'"
-      >
+      <span class="one-line flex-1 text-start" [class.text-ink-3]="!value() && kind() === 'box'">
         <bdi>{{ current() }}</bdi>
       </span>
       @if (locked()) {
