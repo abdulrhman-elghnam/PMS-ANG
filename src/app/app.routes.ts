@@ -1,65 +1,57 @@
 import type { Routes } from '@angular/router';
-import {
-  inSomeWorkspace,
-  inWorkspace,
-  sessionKnown,
-  signedIn,
-  signedOut,
-  workspacesKnown,
-} from './shell/guards';
+import { sessionKnown, signedIn } from '@core/auth/auth.guard';
+import { inSomeWorkspace, inWorkspace, workspacesKnown } from '@core/workspace/workspace.guard';
+import authRoutes from '@features/auth/auth.routes';
 
 export const routes: Routes = [
-  { path: 'sign-in', canActivate: [signedOut], loadComponent: () => import('./start/sign-in') },
-  { path: 'register', canActivate: [signedOut], loadComponent: () => import('./start/register') },
-  {
-    path: 'new-password',
-    canActivate: [signedOut],
-    loadComponent: () => import('./start/new-password'),
-  },
+  ...authRoutes,
   {
     path: 'invitation',
     canActivate: [sessionKnown],
-    loadComponent: () => import('./start/invitation'),
+    loadChildren: () => import('@features/invitations/invitations.routes'),
   },
   {
     path: 'new-workspace',
     canActivate: [signedIn, workspacesKnown],
-    loadComponent: () => import('./start/new-workspace'),
+    loadChildren: () =>
+      import('@features/workspaces/workspaces.routes').then((slice) => slice.newWorkspaceRoutes),
   },
   {
     path: '',
     canActivate: [signedIn, inSomeWorkspace],
-    loadComponent: () => import('./shell/shell'),
+    loadComponent: () => import('@layout/shell.component'),
     children: [
-      { path: '', pathMatch: 'full', loadComponent: () => import('./you/my-tasks') },
-      { path: 'notifications', loadComponent: () => import('./you/notifications') },
-      { path: 'profile', loadComponent: () => import('./you/profile') },
-      { path: 'more', loadComponent: () => import('./shell/more') },
+      {
+        path: '',
+        pathMatch: 'full',
+        loadChildren: () => import('@features/my-tasks/my-tasks.routes'),
+      },
+      {
+        path: 'notifications',
+        loadChildren: () => import('@features/notifications/notifications.routes'),
+      },
+      { path: 'profile', loadChildren: () => import('@features/profile/profile.routes') },
+      { path: 'more', loadComponent: () => import('@layout/more.page') },
       {
         path: 'w/:workspace',
         canActivate: [inWorkspace],
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'projects' },
-          { path: 'projects', loadComponent: () => import('./workspace/projects') },
-          { path: 'people', loadComponent: () => import('./workspace/members') },
-          { path: 'teams', loadComponent: () => import('./workspace/teams') },
-          { path: 'roles', loadComponent: () => import('./workspace/roles') },
-          { path: 'activity', loadComponent: () => import('./workspace/activity') },
-          { path: 'settings', loadComponent: () => import('./workspace/settings') },
+          { path: 'people', loadChildren: () => import('@features/members/members.routes') },
+          { path: 'teams', loadChildren: () => import('@features/teams/teams.routes') },
+          { path: 'roles', loadChildren: () => import('@features/roles/roles.routes') },
+          { path: 'activity', loadChildren: () => import('@features/activity/activity.routes') },
           {
-            path: ':project',
-            loadComponent: () => import('./project/project'),
-            children: [
-              { path: '', pathMatch: 'full', loadComponent: () => import('./project/board') },
-              { path: 'list', loadComponent: () => import('./project/list') },
-              { path: 'activity', loadComponent: () => import('./project/activity') },
-              { path: 'access', loadComponent: () => import('./project/access') },
-              { path: 'settings', loadComponent: () => import('./project/settings') },
-            ],
+            path: 'settings',
+            loadChildren: () =>
+              import('@features/workspaces/workspaces.routes').then(
+                (slice) => slice.workspaceSettingsRoutes,
+              ),
           },
+          { path: '', loadChildren: () => import('@features/projects/projects.routes') },
         ],
       },
-      { path: '**', loadComponent: () => import('./missing') },
+      { path: '**', loadComponent: () => import('@shared/components/missing.component') },
     ],
   },
 ];

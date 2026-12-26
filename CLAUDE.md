@@ -57,6 +57,31 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for new singleton services (Angular v22+)
 - Use the `inject()` function instead of constructor injection
 
+## Project structure
+
+`src/app` has four layers. A layer imports only from the ones above it in this list:
+
+1. `core`: singletons for the whole app. `auth` (session, guard, interceptor), `config`, `http` (API client, `load`, live events), `language` (every text), `ui` (dialogs, messages, screen size), `workspace` (the current workspace and what the person may do in it).
+2. `shared`: components, models and pure helpers that several features use. No server calls.
+3. `features`: one folder per domain, called a slice.
+4. `layout`: the shell around the pages, with the sidebar, the phone bar and the menus.
+
+A slice has these parts. Leave out what it does not need:
+
+| In the slice        | What it holds                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------- |
+| `pages/`            | Components a route opens. They connect data and components, and never call the server |
+| `components/`       | Smaller parts and dialogs of this slice                                               |
+| `data-access/`      | Services with the API calls and the loaded state                                      |
+| `models/`           | Types of the API's answers                                                            |
+| `utils/`            | Pure functions                                                                        |
+| `<slice>.routes.ts` | Its routes; `app.routes.ts` loads them lazily                                         |
+| `index.ts`          | What other slices and the layout may use. A slice that shares nothing has none        |
+
+- Between these parts, import with `@core/…`, `@shared/…`, `@layout/…` and `@features/<slice>`. Inside `core`, `shared`, `layout` or one slice, use relative paths. Never import past the `index.ts` of another slice, and never let two slices import each other.
+- Only `core` and `data-access` use `Server`. A service with the data of one page is `@Service({ autoProvided: false })` and stands in the `providers` of that page, so every visit loads fresh data. A dialog gets it as its data: `this.dialogs.open(Invite, this.invitations)`.
+- The file name tells the kind, the class name does not: `avatar.component.ts` has `Avatar`, `teams.service.ts` has `Teams`. Only pages differ: `teams.page.ts` has `TeamsPage`, as the default export. `ng generate` is set up for these names: `npx ng generate service features/teams/data-access/example`.
+
 ## Design system
 
 The pages come from a Figma design. When you build from it, use the names below instead of copying its colors and pixel sizes.
@@ -79,7 +104,7 @@ What many places share is an `@utility` there: `btn` with `btn-primary`, `btn-se
 
 ### Components
 
-In `src/app/parts`, one file each, without a library or Storybook. Look there before drawing something new: `app-page-top`, `app-section`, `app-about`, `app-field`, `app-select`, `app-date-field`, `app-inline-text`, `app-notice`, `app-waiting`, `app-show-more`, `app-avatar`, `app-stage`, `app-priority-mark`, `app-due`, `app-task-card`, `app-event-list`, and for dialogs `Dialogs` with `Confirm` and `Add`.
+In `src/app/shared/components`, one file each, without a library or Storybook. Look there before drawing something new: `app-page-top`, `app-section`, `app-about`, `app-field`, `app-select`, `app-date-field`, `app-inline-text`, `app-notice`, `app-waiting`, `app-show-more`, `app-avatar`, `app-stage`, `app-priority-mark`, `app-due`, `app-task-card`, and for dialogs `Dialogs` with `Confirm`, `NameDialog` and `Add`.
 
 ```html
 <app-section [heading]="text().access.teams">
@@ -101,7 +126,9 @@ Icons are components from `@lucide/angular`, imported one by one: `LucideBell` i
 
 ### Two languages and small screens
 
-- No text in a template. Add it to `language/english.ts` and `language/arabic.ts`, and read it with `inject(Language).text`. Dates go through `Dates`.
+- No text in a template. Add it to `core/language/english.ts` and `core/language/arabic.ts`, and read it with `inject(Language).text`. Dates go through `Dates`.
 - Arabic runs from right to left: use `ms-`, `pe-`, `start-`, `text-start`, never `ml-`, `pr-`, `left-`, `text-left`.
 - Names that people typed can be in the other language. On one line: `<p class="one-line"><bdi>{{ name }}</bdi></p>`; longer texts get `dir="auto"`.
 - `max-md:` is the phone. There the sidebar becomes `app-phone-bar`, the board shows one column, and a task fills the screen.
+- `max-lg:` is the tablet, which keeps the sidebar and so has little room. Lists of tasks are cards there (`Screen.narrow`).
+- A box that scrolls or cuts off its content (`overflow-x-auto`, `overflow-hidden`) also needs `relative`. Without it, `sr-only` texts inside make the whole page wider.
