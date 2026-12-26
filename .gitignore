@@ -6,6 +6,9 @@
 /out-tsc
 /bazel-out
 
+# Written by scripts/environment.mjs from .env.development and .env.production
+/src/generated
+
 # Node
 /node_modules
 npm-debug.log

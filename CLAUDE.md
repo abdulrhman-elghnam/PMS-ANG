@@ -82,6 +82,14 @@ A slice has these parts. Leave out what it does not need:
 - Only `core` and `data-access` use `Server`. A service with the data of one page is `@Service({ autoProvided: false })` and stands in the `providers` of that page, so every visit loads fresh data. A dialog gets it as its data: `this.dialogs.open(Invite, this.invitations)`.
 - The file name tells the kind, the class name does not: `avatar.component.ts` has `Avatar`, `teams.service.ts` has `Teams`. Only pages differ: `teams.page.ts` has `TeamsPage`, as the default export. `ng generate` is set up for these names: `npx ng generate service features/teams/data-access/example`.
 
+## Settings
+
+`scripts/environment.mjs` reads `.env.development` and `.env.production` with dotenv and writes `src/generated`, which git ignores. `npm start`, `npm test`, `npm run watch` and `npm run build` call it first. `npx ng …` alone uses what was written last.
+
+- The only setting is `API_URL`, the address of the server. The app reads it with `inject(API_URL)`, never from `src/generated` directly. Only what the script names reaches the app, so a new setting needs a place there and a line in both files.
+- A real environment variable wins over the file, but only for the kind of command that runs: `API_URL=… npm run build` leaves the development settings alone.
+- These values end up in the browser, and both files belong in git. Secrets go into the server's settings.
+
 ## Design system
 
 The pages come from a Figma design. When you build from it, use the names below instead of copying its colors and pixel sizes.
