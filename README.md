@@ -1,16 +1,17 @@
 # Client
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+The app of the project management system, in Angular 22 with Tailwind CSS. It is in English and Arabic.
 
-## Development server
+## While you work on it
 
-To start a local development server, run:
+This needs Node.js 22.22.3, 24.15 or 26, or a newer version of one of them.
 
 ```bash
+npm install   # the first time
 npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open http://localhost:4200. The page reloads after every change. The server must be running too: `server/README.md` says how.
 
 ## Settings
 
@@ -23,48 +24,26 @@ After a change, run the command again. `ng serve` and `ng build` alone do not re
 
 Everybody who opens the app can read these values, so never put a password or a secret there.
 
-## Code scaffolding
+Unlike the settings of the server, these files are in git and need no example files.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Commands
 
-```bash
-ng generate component component-name
-```
+| To                         | Run                         |
+| -------------------------- | --------------------------- |
+| run the tests once         | `npm test -- --watch=false` |
+| build the app into `dist/` | `npm run build`             |
+| check the formatting       | `npx prettier --check src`  |
+| correct the formatting     | `npx prettier --write src`  |
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Docker shows what `npm run build` made: see `server/README.md`.
 
-```bash
-ng generate --help
-```
+## Where things are
 
-## Building
+| Folder             | Holds                                                               |
+| ------------------ | ------------------------------------------------------------------- |
+| `src/app/core`     | the session, requests to the server, live events and all texts      |
+| `src/app/shared`   | components and helpers that several pages use                       |
+| `src/app/features` | one folder for each part of the app, such as `projects` and `teams` |
+| `src/app/layout`   | the frame around the pages, with the sidebar                        |
 
-To build the project run:
-
-```bash
-npm run build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-npm test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+`CLAUDE.md` has the rules for the code and the design.
